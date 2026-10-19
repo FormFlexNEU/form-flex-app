@@ -1,0 +1,20 @@
+# Node
+node_modules/
+.next/
+.expo/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.db
+
+# Secrets (SEC-06)
+.env
+.env.*
+!.env.example
+
+.DS_Store

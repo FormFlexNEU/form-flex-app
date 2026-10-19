@@ -1,0 +1,14 @@
+{
+  "name": "formflex",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dashboard": "npm run dev -w @formflex/dashboard",
+    "patient": "npm run start -w @formflex/patient",
+    "typecheck": "npm run typecheck -w @formflex/dashboard && npm run typecheck -w @formflex/patient",
+    "test": "npm test -w @formflex/patient"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "swing_tilt_max_deg": 20,
+  "lean_tilt_max_deg": 15,
+  "rom_min_pct": 0.8,
+  "extension_max_deg": 25,
+  "min_rep_duration_ms": 1200,
+  "max_forearm_gyro_dps": 250,
+  "weight_upper_arm_swing": 30,
+  "weight_incomplete_rom": 30,
+  "weight_incomplete_extension": 15,
+  "weight_too_fast": 15,
+  "weight_body_lean": 20,
+  "adherence_window_days": 7,
+  "trend_steady_band_pct": 5,
+  "attention_min_adherence": 0.5,
+  "attention_min_avg_score": 65,
+  "attention_score_window_sessions": 3,
+  "attention_max_days_inactive": 5,
+  "attention_declining_sessions": 3
+}

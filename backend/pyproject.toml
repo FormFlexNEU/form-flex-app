@@ -1,0 +1,38 @@
+[project]
+name = "formflex-backend"
+version = "0.1.0"
+description = "FormFlex backend: ingestion, scoring, metrics, and de-identified AI tips"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    "firebase-admin>=6.5",
+    "anthropic>=0.69",
+    "numpy>=1.26",
+    "openai>=1.99",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# FastAPI uses Depends(...) in argument defaults by design
+ignore = ["B008"]

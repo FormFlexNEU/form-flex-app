@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "FormFlex",
+    "slug": "formflex",
+    "scheme": "formflex",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "edu.capstone.formflex",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "FormFlex uses Bluetooth to connect to your arm sensors so it can count your reps and check your form."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "bluetoothAlwaysPermission": "FormFlex uses Bluetooth to connect to your arm sensors so it can count your reps and check your form."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
