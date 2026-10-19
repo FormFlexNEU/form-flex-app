@@ -2,7 +2,8 @@
 
 Wearable-sensor feedback for at-home physical therapy (bicep curl). This repo is the software
 side: patient iOS app, PT web dashboard, backend, and AI layer. Requirements live in
-[SRS.md](SRS.md); requirement IDs (e.g. `FR-B-12`, `DEID-08`) are referenced in code comments.
+[SRS.md](SRS.md); the hub firmware hand-off (rep features, 38-byte BLE rep event, acceptance
+tests) is [FIRMWARE_REP_FEATURES.md](FIRMWARE_REP_FEATURES.md). Requirement IDs (e.g. `FR-B-12`, `DEID-08`) are referenced in code comments.
 
 ```
 backend/             FastAPI + SQLAlchemy + Alembic (Python 3.11+, uv)
@@ -82,7 +83,7 @@ npm run typecheck && npm test      # from repo root
 | 3 Patient app | Setup, calibration, live session, results, history, offline queue, sync (simulator mode) |
 | 4 PT dashboard | Roster with flags/sort/filter, patient detail, add patient, notes, weekly summary |
 | 5 AI layer | Rule fallback, allowlist payloads, guard, canary tests, OpenAI client (`gpt-5.4-mini`, default) and Anthropic client behind `LLMClient` (needs API key + terms review, DEID-07) |
-| 6 Hardware | `BleLink` written against placeholder GATT UUIDs and byte layout; needs the hardware hand-off (SRS 5.4) |
+| 6 Hardware | First real recordings (P01) in `backend/fixtures/real/`; reference feature extractor (`imu_csv.py`) and 38-byte rep-event format specified for firmware; `BleLink` decodes it, GATT UUIDs still placeholders |
 | 8 Security hardening | Not started: invites (`/pt/invites` returns 501), MFA, Keychain tokens, timeouts, rate limits |
 | 9 Stretch | Not started |
 
