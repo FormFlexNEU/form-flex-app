@@ -8,7 +8,10 @@ import { View } from "react-native";
 import { useAuth } from "../src/auth/AuthContext";
 import { BigButton, Card, Screen, StatusPill, T } from "../src/components/ui";
 import { faultLabel } from "../src/copy";
+import { isDevMode } from "../src/devMode";
 import { DeviceStatus, getDeviceLink, initialStatus } from "../src/device";
+import type { SensorsLink } from "../src/device/sensors";
+import { Recorder } from "../src/sensors/recordings";
 import { ruleTip, scoreRep, scoreSession } from "../src/scoring/score";
 import { saveSession } from "../src/storage/sessions";
 import { syncNow } from "../src/sync/sync";
@@ -30,6 +33,8 @@ export default function Session() {
   const [finishing, setFinishing] = useState(false);
   const startedAt = useRef(new Date().toISOString());
   const sessionId = useRef(Crypto.randomUUID());
+  // Dev mode with the sensors: also save the set's raw data as a recording (CSV)
+  const recorder = useRef<Recorder | null>(null);
 
   useEffect(() => {
     const offStatus = link.onStatus(setStatus);
@@ -40,11 +45,17 @@ export default function Session() {
         faults.length ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success,
       );
     });
+    if (isDevMode() && link.mode === "sensors") {
+      const noop = () => undefined;
+      recorder.current = new Recorder("session", noop, noop, (link as SensorsLink).calibration());
+    }
     void link.startSet();
     return () => {
       offStatus();
       offRep();
       void link.stopSet();
+      void recorder.current?.stop(); // left without finishing: keep what was recorded
+      recorder.current = null;
     };
   }, [link, target]);
 
@@ -58,8 +69,10 @@ export default function Session() {
   async function finish() {
     setFinishing(true);
     await link.stopSet();
+    const recording = recorder.current ? await recorder.current.stop() : null;
+    recorder.current = null;
     if (events.length === 0) {
-      router.replace("/");
+      router.replace(recording ? `/recording/${recording.id}` : "/");
       return;
     }
     const result = scoreSession(events, target);
@@ -76,7 +89,7 @@ export default function Session() {
       attempts: 0,
     });
     void syncNow();
-    router.replace(`/results/${sessionId.current}`);
+    router.replace(`/results/${sessionId.current}${recording ? `?recording=${recording.id}` : ""}`);
   }
 
   const disconnected = status.hub !== "connected";

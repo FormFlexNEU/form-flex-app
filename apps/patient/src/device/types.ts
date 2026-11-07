@@ -27,7 +27,7 @@ export type Unsubscribe = () => void;
  * so screens never know whether hardware is attached.
  */
 export interface DeviceLink {
-  readonly mode: "simulator" | "ble" | "bridge";
+  readonly mode: "simulator" | "ble" | "bridge" | "sensors";
   /** Hub's own ID (BLE-SEC-03: the hub knows no patient identity). */
   deviceId(): string | null;
   /** Ask for Bluetooth permission. Returns false if denied (FR-P-19). */

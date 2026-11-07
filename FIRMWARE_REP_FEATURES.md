@@ -133,7 +133,11 @@ this.
 1. Collect about **3 s** (300 samples) with the patient standing still, arm hanging straight.
 2. **Check that it's valid.** Reject and report failure on the status characteristic if any of
    these hold (suggested limits, from P01's data):
-   - any gyro magnitude above 25 °/s (the patient moved)
+   - for any node, the 95th percentile of gyro magnitude above 30 °/s, or its tilt varying by
+     more than 6° (95th minus 5th percentile): the patient moved. Don't reject on the single
+     largest gyro sample: someone standing still twitches and breathes, and one spike out of
+     300 used to fail most attempts in live testing
+     (`backend/app/live/bridge.py` `check_calibration`)
    - upper-arm rest tilt above 30° (the arm isn't hanging)
    - elbow rest angle above 35° (a strap is probably rotated)
 3. Store the **median** of each:

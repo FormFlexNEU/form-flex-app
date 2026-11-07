@@ -11,7 +11,9 @@
       "bundleIdentifier": "edu.capstone.formflex",
       "supportsTablet": false,
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "FormFlex uses Bluetooth to connect to your arm sensors so it can count your reps and check your form."
+        "NSBluetoothAlwaysUsageDescription": "FormFlex uses Bluetooth to connect to your arm sensors so it can count your reps and check your form.",
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
       }
     },
     "plugins": [

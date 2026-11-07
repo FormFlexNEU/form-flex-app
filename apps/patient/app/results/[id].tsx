@@ -4,6 +4,8 @@ import { View } from "react-native";
 
 import { BigButton, Card, Screen, StatusPill, T } from "../../src/components/ui";
 import { faultLabel, syncLabel } from "../../src/copy";
+import { RecordingFileCard } from "../../src/sensors/RecordingFileCard";
+import { getRecording, Recording } from "../../src/sensors/recordings";
 import { headline } from "../../src/scoring/score";
 import { getSession } from "../../src/storage/sessions";
 import { onSyncChange } from "../../src/sync/sync";
@@ -13,8 +15,13 @@ import type { LocalSession } from "../../src/types";
 /** Results (FR-P-07..09, UX-13): headline first, then numbers, rep-by-rep, one tip. */
 export default function Results() {
   const t = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, recording } = useLocalSearchParams<{ id: string; recording?: string }>();
   const [s, setS] = useState<LocalSession | null>(null);
+  const [rec, setRec] = useState<Recording | null>(null); // dev mode: the set's raw data
+
+  useEffect(() => {
+    if (recording) void getRecording(recording).then(setRec);
+  }, [recording]);
 
   useEffect(() => {
     const load = () => getSession(id).then(setS);
@@ -44,6 +51,8 @@ export default function Results() {
           </Card>
         ))}
       </View>
+
+      {rec && <RecordingFileCard rec={rec} onChange={setRec} />}
 
       <Card>
         <T variant="label" muted>Tip for next time</T>

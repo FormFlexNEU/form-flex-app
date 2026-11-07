@@ -32,6 +32,8 @@ function Gate() {
       <Stack.Screen name="session" options={{ title: "Exercise", headerBackVisible: false, gestureEnabled: false }} />
       <Stack.Screen name="results/[id]" options={{ title: "Your results" }} />
       <Stack.Screen name="history" options={{ title: "Your progress" }} />
+      <Stack.Screen name="record" options={{ title: "Record data" }} />
+      <Stack.Screen name="recording/[id]" options={{ title: "Recording" }} />
     </Stack>
   );
 }

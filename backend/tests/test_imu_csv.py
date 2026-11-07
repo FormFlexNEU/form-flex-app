@@ -101,3 +101,31 @@ def test_wire_vector_is_p01_rep1(p01):
 
     _, _, events = p01
     assert events[1].model_copy(update={"seq": 1}) == REP1
+
+
+def test_blank_cells_from_the_phone_app(tmp_path):
+    """Phone recordings leave a board blank where it had no data. Rows without the forearm or
+    upper arm are skipped (and counted as dropped); a blank waist is just no waist data."""
+    lines = (REAL / "P01_good_form.csv").read_text().splitlines()
+    header = lines[0].split(",")
+    waist = [i for i, c in enumerate(header) if c.startswith("waist_")]
+    bicep = [i for i, c in enumerate(header) if c.startswith("bicep_")]
+    out = [lines[0]]
+    for n, line in enumerate(lines[1:]):
+        v = line.split(",")
+        if 1000 <= n < 1300:  # 3 s with no waist data
+            for i in waist:
+                v[i] = ""
+        if 2000 <= n < 2003:  # 30 ms with no upper arm
+            for i in bicep:
+                v[i] = ""
+        out.append(",".join(v))
+    blanked = tmp_path / "phone.csv"
+    blanked.write_text("\n".join(out) + "\n")
+
+    rec = load_imu_csv(blanked)
+    assert len(rec.t_s) == len(lines) - 1 - 3
+    cal = calibrate(load_imu_csv(REAL / "P01_baseline.csv"))
+    events = extract_rep_events(rec, cal)
+    assert len(events) == 10
+    assert sum(e.packets_dropped for e in events) >= 3

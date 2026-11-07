@@ -15,6 +15,7 @@ dependencies = [
     "anthropic>=0.69",
     "numpy>=1.26",
     "openai>=1.99",
+    "bleak>=0.22",
 ]
 
 [dependency-groups]

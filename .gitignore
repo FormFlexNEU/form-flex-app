@@ -21,3 +21,10 @@ __pycache__/
 
 # Live-testing rehearsal output (copies of real recordings)
 backend/rehearsal/
+
+# Raw recordings made while live testing (real people: keep out of git, see fixtures/real/README.md)
+backend/recordings/
+phone-recordings/
+
+# Local logs
+*.log

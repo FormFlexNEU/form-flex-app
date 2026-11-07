@@ -21,6 +21,8 @@ Pick one setup:
   appear on the PT dashboard. No phone app.
 - **B. Mac with Xcode.** Also run the patient app and watch it count reps live.
 
+Either one can also skip the cables and the logger: see [Over Bluetooth](#over-bluetooth).
+
 ---
 
 ## One-time setup
@@ -114,6 +116,64 @@ Needs Xcode (from the App Store) and CocoaPods (`brew install cocoapods`).
 
 ---
 
+## Over Bluetooth
+
+The bridge can talk to the boards itself over Bluetooth, so no USB cables and no logger:
+
+```
+3 boards --BLE--> bridge --> patient app / backend --> PT dashboard
+```
+
+1. **Flash the boards once** with the BLE version of `imu_usb_timesync.ino` from
+   form-flex-firmware (needs the **NimBLE-Arduino** 2.x library; see its README). Each board
+   then advertises as `FormFlex-fore`, `FormFlex-bicep` or `FormFlex-waist`. It still works over
+   USB too.
+2. **Power the boards** from batteries or any USB charger, and make sure no other laptop is
+   connected to them (a board takes one connection at a time).
+3. **Run the bridge with `--ble`** instead of a folder, in terminal 3. Don't run the logger.
+   ```
+   cd backend
+   uv run python -m app.live.bridge --ble --upload                  # setup A
+   uv run python -m app.live.bridge --ble                           # setup B (the app uploads)
+   ```
+   It scans, connects to the three boards one at a time, syncs their clocks (about 2 s), then
+   prints `Calibrating: stand still...`. Everything after that is the same as above.
+4. **To keep the recording**, add `--save recordings/P02_swing.csv`. It writes the same CSV
+   format as the logger.
+
+On a Mac, the first time, allow your terminal app under System Settings > Privacy & Security >
+Bluetooth. Over Bluetooth the clock sync is a few ms instead of under 1 ms, which is plenty for
+reps. If a board drops out, the bridge prints a message and reconnects by itself; the rows from
+the gap are left out rather than guessed.
+
+---
+
+## C. Record on the phone (no laptop)
+
+The patient app can talk to the three boards itself: it syncs their clocks, lines their data up
+on one 100 Hz timeline, saves the raw data as a CSV (same columns as the logger; a board's cells
+are left blank where it had no data), and counts reps from it. Code: `apps/patient/src/sensors`.
+
+1. Flash the boards with the Bluetooth sketch (see "Over Bluetooth" above). Make sure no laptop
+   is connected to them; a board takes one connection at a time.
+2. In `apps/patient/.env`: `EXPO_PUBLIC_DEVICE_MODE=sensors`. Build to a plugged-in iPhone
+   (Developer Mode on): `cd apps/patient && npx expo run:ios --device`.
+3. In the app: **Record data** on the home screen. Each sensor shows ✓ / ✗ and its samples per
+   second. Type a label, **Start recording**, stand still 3 s (calibration), then curl.
+4. Get the CSVs: **Share CSV** (AirDrop), the Files app (On My iPhone › FormFlex), Finder with
+   the phone plugged in, or `apps/patient/scripts/pull-recordings.sh <folder>`.
+
+**Developer mode** (switch at the bottom of the home screen): skip calibration (reps counted
+with P01's rest angles), save each Start-session set's raw CSV, rename recordings.
+
+**Building with Xcode 27 / the iOS 27 SDK** needs two fixes in the generated `ios/` folder
+(gitignored, so redo them after `expo prebuild`): (1) the app must use the UIScene lifecycle or
+iOS stops it at launch: add a `SceneDelegate` that starts React Native and a
+`UIApplicationSceneManifest` in `Info.plist`; (2) Xcode rejects pod targets below iOS 15: in the
+Podfile's `post_install`, raise every target's `IPHONEOS_DEPLOYMENT_TARGET` to 15.1.
+
+---
+
 ## Rehearse without the boards
 
 This replays a real recording into a CSV at real speed, as if the logger were running:
@@ -138,6 +198,8 @@ Add `--speed 2` to the fake logger to go twice as fast.
 | `upper arm not hanging straight` / `check strap rotation` | Sensor rotated or arm not hanging. Each sensor's y-axis must run along the limb. |
 | No reps detected while curling | Check `elbow` values in the calibration line. If the elbow never rises above about 55°, the forearm or upper-arm board may be on the wrong limb segment or mounted sideways. |
 | `Upload failed` | The backend (terminal 1) isn't running. |
+| `--ble`: `not found yet: [...]` | That board is off, not flashed with the BLE sketch, or connected to another laptop (or to `imu_logger_timesync.py --ble`). Only one program can hold the boards at a time. |
+| `--ble`: `Bluetooth isn't available` | Bluetooth is off, or the terminal app isn't allowed under Privacy & Security > Bluetooth. |
 | App says it can't reach the bridge | Wrong `EXPO_PUBLIC_BRIDGE_URL`, the bridge isn't running, or the network blocks it (try a hotspot). Restart `npx expo start --dev-client` after changing `.env`. |
 | Dashboard doesn't change | It refreshes every 5 s. Sets upload as patient **Margaret Ellison** (`dev:patient-demo`). |
 

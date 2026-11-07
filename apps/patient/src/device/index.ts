@@ -10,6 +10,9 @@ export function getDeviceLink(): DeviceLink {
     if (config.deviceMode === "bridge") {
       const { BridgeLink } = require("./bridge") as typeof import("./bridge");
       link = new BridgeLink(config.bridgeUrl);
+    } else if (config.deviceMode === "sensors") {
+      const { SensorsLink } = require("./sensors") as typeof import("./sensors");
+      link = new SensorsLink();
     } else if (config.deviceMode === "ble") {
       // Required lazily so the simulator build never loads the native BLE module.
       const { BleLink } = require("./ble") as typeof import("./ble");

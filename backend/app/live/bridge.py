@@ -1,8 +1,9 @@
-"""Live bridge: the team's USB logger CSV -> rep events in real time.
+"""Live bridge: the boards (over Bluetooth, or the USB logger's CSV) -> rep events in real time.
 
-Stands in for the hub firmware until it exists. It follows the CSV that
-imu_logger_timesync.py is writing, calibrates from the first ~3 s (participant standing still,
-arm hanging straight), runs the same streaming RepExtractor the firmware will implement, and:
+Stands in for the hub firmware until it exists. It reads the three boards directly over
+Bluetooth (--ble), or follows the CSV that imu_logger_timesync.py is writing, calibrates from
+the first ~3 s (participant standing still, arm hanging straight), runs the same streaming
+RepExtractor the firmware will implement, and:
 
   * prints every rep and its faults in the terminal as it happens
   * serves the reps over HTTP so the patient app (DEVICE_MODE=bridge) shows them live
@@ -10,6 +11,8 @@ arm hanging straight), runs the same streaming RepExtractor the firmware will im
     without the app (useful on a Windows-only setup)
 
 Run from backend/:
+    uv run python -m app.live.bridge --ble --upload             # boards over Bluetooth
+    uv run python -m app.live.bridge --ble --save recordings/P02_swing.csv
     uv run python -m app.live.bridge path/to/recording.csv
     uv run python -m app.live.bridge recordings/            # follow the newest .csv in a folder
     uv run python -m app.live.bridge recordings/ --upload   # no app: upload sets directly
@@ -40,13 +43,19 @@ from app.datasource.imu_csv import (
     RepExtractor,
     calibrate,
     load_imu_csv,
+    tilt_deg,
 )
 from app.schemas import RepEvent
 from app.scoring.config import default_config
 from app.scoring.engine import score_rep
 
 CALIBRATION_SAMPLES = 300  # 3 s at 100 Hz
-STILL_MAX_GYRO_DPS = 25.0  # FIRMWARE_REP_FEATURES.md 4.1
+# Stillness (FIRMWARE_REP_FEATURES.md 4.1). Judged on 95% of the samples, not the single worst
+# one: someone standing still still twitches, breathes and has a pulse, and one 27 deg/s sample
+# out of 900 used to fail the whole window. The stored rest angles are medians, so a brief
+# twitch doesn't change them; what matters is that the pose itself didn't change.
+STILL_GYRO_P95_DPS = 30.0  # per board: 95% of gyro readings below this
+STILL_MAX_TILT_SPREAD = 6.0  # per board: tilt varies by at most this much (95th - 5th pct)
 MAX_UPPER_REST_TILT = 30.0
 MAX_ELBOW_REST = 35.0
 RECEIVING_TIMEOUT_S = 1.0
@@ -131,9 +140,14 @@ def _recording(rows: list[dict]) -> ImuRecording:
 
 def check_calibration(rec: ImuRecording, cal: Calibration) -> str | None:
     """Returns a reason if the calibration window wasn't a still, arm-hanging pose."""
-    max_gyro = max(float(np.linalg.norm(g, axis=1).max()) for g in rec.gyro.values())
-    if max_gyro > STILL_MAX_GYRO_DPS:
-        return f"moved during calibration (gyro {max_gyro:.0f} deg/s)"
+    for sensor, gyro in rec.gyro.items():
+        name = SENSORS[sensor]
+        g95 = float(np.percentile(np.linalg.norm(gyro, axis=1), 95))
+        if g95 > STILL_GYRO_P95_DPS:
+            return f"moved during calibration ({name} turning at {g95:.0f} deg/s)"
+        lo, hi = np.percentile(tilt_deg(rec.acc[sensor]), [5, 95])
+        if hi - lo > STILL_MAX_TILT_SPREAD:
+            return f"moved during calibration ({name} tilted {hi - lo:.0f} deg)"
     if cal.upper_arm_rest_tilt_deg > MAX_UPPER_REST_TILT:
         return (
             f"upper arm not hanging straight ({cal.upper_arm_rest_tilt_deg:.0f} deg from vertical)"
@@ -200,11 +214,15 @@ def _print_rep(e: RepEvent, target_rom: float):
     )
 
 
-def run_reader(state: LiveState, target: Path, args, on_rep):
+def run_reader(state: LiveState, rows, args, on_rep):
     calib_rows: list[dict] = []
-    print("\nCalibrating: stand still, arm hanging straight, palm forward (3 s)...", flush=True)
-    for row in follow_rows(target):
+    for row in rows:
         sample = _sample(row)
+        if state.rows == 0 and state.calibration is None:
+            print(
+                "\nCalibrating: stand still, arm hanging straight, palm forward (3 s)...",
+                flush=True,
+            )
         with state.lock:
             state.rows += 1
             state.last_row_wall = time.time()
@@ -360,7 +378,11 @@ def make_handler(state: LiveState):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("target", type=Path, help="CSV the logger is writing, or a folder of them")
+    ap.add_argument(
+        "target", type=Path, nargs="?", help="CSV the logger is writing, or a folder of them"
+    )
+    ap.add_argument("--ble", action="store_true", help="read the boards over Bluetooth instead")
+    ap.add_argument("--save", type=Path, help="with --ble, also record the rows to this CSV")
     ap.add_argument("--port", type=int, default=8765, help="HTTP port for the app (default 8765)")
     ap.add_argument("--upload", action="store_true", help="upload each set to the backend")
     ap.add_argument("--api", default="http://localhost:8000", help="backend URL for --upload")
@@ -372,6 +394,10 @@ def main():
         "--baseline", type=Path, help="calibrate from a baseline CSV instead of the first 3 s"
     )
     args = ap.parse_args()
+    if args.ble == (args.target is not None):
+        ap.error("give either a CSV/folder to follow, or --ble")
+    if args.save and not args.ble:
+        ap.error("--save only applies with --ble (the logger already saves its CSV)")
 
     state = LiveState()
     if args.baseline:
@@ -392,12 +418,20 @@ def main():
         f"Bridge listening on port {args.port} (app: EXPO_PUBLIC_BRIDGE_URL=http://<this-ip>:{args.port})"
     )
 
+    if args.ble:
+        from app.live.ble import ble_rows
+
+        rows = ble_rows(save=args.save)
+    else:
+        rows = follow_rows(args.target)
     try:
-        run_reader(state, args.target, args, on_rep)
+        run_reader(state, rows, args, on_rep)
     except KeyboardInterrupt:
         if args.upload and state.reps:
             upload_set(state, args)
         print("\nStopped.")
+    finally:
+        rows.close()  # disconnects the boards / closes the files
 
 
 if __name__ == "__main__":

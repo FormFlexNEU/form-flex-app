@@ -4,6 +4,9 @@ Reads the hardware team's CSV format (one row per sample, 100 Hz):
     label, t_s, {fore,bicep,waist}_{ax,ay,az} [g], {fore,bicep,waist}_{gx,gy,gz} [deg/s], ...
 "bicep" is the upper-arm sensor. The waist sensor is optional. Any precomputed tilt/elbow
 columns are ignored; everything is derived from raw accel and gyro so the math lives here.
+Blank cells mean that board had no data at that moment (the phone app's recordings leave a board
+blank across gaps it can't bridge): rows missing the forearm or upper arm are skipped (the
+extractor counts the time gap as dropped samples), and a blank waist reads as no waist data.
 
 This is the reference implementation of what the hub (or phone) must compute per rep. It runs
 on recordings now, so thresholds can be tuned in Python before anything goes into firmware.
@@ -56,8 +59,13 @@ def load_imu_csv(path: str | Path) -> ImuRecording:
     if not rows:
         raise ValueError(f"{path}: no samples")
 
+    arm_cols = [f"{p}_{k}{x}" for p in ("fore", "bicep") for k in "ag" for x in "xyz"]
+    rows = [r for r in rows if all(r.get(c, "") != "" for c in arm_cols)]
+    if not rows:
+        raise ValueError(f"{path}: no samples with both the forearm and upper arm")
+
     def col(name: str) -> np.ndarray:
-        return np.array([float(r[name]) for r in rows])
+        return np.array([float(r[name]) if r[name] != "" else np.nan for r in rows])
 
     acc, gyro = {}, {}
     for sensor, prefix in SENSORS.items():
@@ -84,8 +92,8 @@ def calibrate(baseline: ImuRecording) -> Calibration:
     return Calibration(
         elbow_offset_deg=float(np.median(raw_elbow_deg(baseline))),
         upper_arm_rest_tilt_deg=float(np.median(tilt_deg(baseline.acc["upper_arm"]))),
-        waist_rest_tilt_deg=float(np.median(tilt_deg(baseline.acc["waist"])))
-        if baseline.has_waist
+        waist_rest_tilt_deg=float(np.nanmedian(tilt_deg(baseline.acc["waist"])))
+        if baseline.has_waist and not np.isnan(baseline.acc["waist"]).all()
         else None,
     )
 
@@ -176,7 +184,9 @@ class RepExtractor:
         upper = abs(upper_tilt - self.cal.upper_arm_rest_tilt_deg)
         waist = (
             abs(_tilt1(waist_acc) - self.cal.waist_rest_tilt_deg)
-            if waist_acc is not None and self.cal.waist_rest_tilt_deg is not None
+            if waist_acc is not None
+            and not math.isnan(waist_acc[0])  # blank in the CSV: no waist data this sample
+            and self.cal.waist_rest_tilt_deg is not None
             else None
         )
         fg, ug = _norm1(fore_gyro), _norm1(upper_gyro)
