@@ -3,7 +3,8 @@
 Wearable-sensor feedback for at-home physical therapy (bicep curl). This repo is the software
 side: patient iOS app, PT web dashboard, backend, and AI layer. Requirements live in
 [SRS.md](SRS.md); the hub firmware hand-off (rep features, 38-byte BLE rep event, acceptance
-tests) is [FIRMWARE_REP_FEATURES.md](FIRMWARE_REP_FEATURES.md). Requirement IDs (e.g. `FR-B-12`, `DEID-08`) are referenced in code comments.
+tests) is [FIRMWARE_REP_FEATURES.md](FIRMWARE_REP_FEATURES.md). To see reps live while recording with the USB logger, follow
+[TESTING_LIVE.md](TESTING_LIVE.md). Requirement IDs (e.g. `FR-B-12`, `DEID-08`) are referenced in code comments.
 
 ```
 backend/             FastAPI + SQLAlchemy + Alembic (Python 3.11+, uv)

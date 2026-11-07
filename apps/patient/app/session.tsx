@@ -67,7 +67,7 @@ export default function Session() {
       id: sessionId.current,
       startedAt: startedAt.current,
       deviceId: link.deviceId(),
-      source: link.mode === "ble" ? "live" : "mock",
+      source: link.mode === "simulator" ? "mock" : "live",
       repsPrescribed: prescribed,
       events,
       result,
