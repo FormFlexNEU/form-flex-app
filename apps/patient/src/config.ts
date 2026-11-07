@@ -1,7 +1,9 @@
 export const config = {
   apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000",
   deviceMode: (process.env.EXPO_PUBLIC_DEVICE_MODE ?? "simulator") as "simulator" | "ble",
+  // good | elbow_flare | flaky_ble | p01 (replays P01's real recorded set)
   simulatorPersona: process.env.EXPO_PUBLIC_SIM_PERSONA ?? "elbow_flare",
+  simulatorSpeed: Number(process.env.EXPO_PUBLIC_SIM_SPEED ?? "1"),
   authMode: (process.env.EXPO_PUBLIC_AUTH_MODE ?? "dev") as "dev" | "firebase",
   devUid: process.env.EXPO_PUBLIC_DEV_UID ?? "patient-demo",
   firebase: {

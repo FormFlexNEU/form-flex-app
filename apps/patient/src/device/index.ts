@@ -1,6 +1,6 @@
 import { config } from "../config";
 import type { DeviceLink } from "./types";
-import { SimulatorLink, simulatorPersona } from "./simulator";
+import { SimulatorLink, simulatorPersona, simulatorRecording } from "./simulator";
 
 let link: DeviceLink | null = null;
 
@@ -12,7 +12,12 @@ export function getDeviceLink(): DeviceLink {
       const { BleLink } = require("./ble") as typeof import("./ble");
       link = new BleLink();
     } else {
-      link = new SimulatorLink(simulatorPersona(config.simulatorPersona));
+      link = new SimulatorLink(
+        simulatorPersona(config.simulatorPersona),
+        130,
+        simulatorRecording(config.simulatorPersona),
+        config.simulatorSpeed,
+      );
     }
   }
   return link;

@@ -21,7 +21,7 @@ const sorters: Record<SortKey, (a: RosterRow, b: RosterRow) => number> = {
 
 /** Roster: header, summary cards, triage-first table (FR-T-02..06, UX-12). */
 export default function RosterPage() {
-  const { data, error, loading } = useFetch<Roster>("/pt/roster");
+  const { data, error, loading } = useFetch<Roster>("/pt/roster", 5000);
   const [sort, setSort] = useState<SortKey>("attention");
   const [faultFilter, setFaultFilter] = useState("all");
   const [onlyFlagged, setOnlyFlagged] = useState(false);

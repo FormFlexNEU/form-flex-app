@@ -18,11 +18,11 @@ import type {
 export default function PatientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const api = useApi();
-  const summary = useFetch<PatientSummary>(`/patients/${id}/summary`);
-  const sessions = useFetch<SessionSummary[]>(`/patients/${id}/sessions?limit=60`);
+  const summary = useFetch<PatientSummary>(`/patients/${id}/summary`, 5000);
+  const sessions = useFetch<SessionSummary[]>(`/patients/${id}/sessions?limit=60`, 5000);
   const notes = useFetch<Note[]>(`/pt/patients/${id}/notes`);
   const [selected, setSelected] = useState<string | null>(null);
-  const detail = useFetch<SessionDetail>(selected ? `/sessions/${selected}` : null);
+  const detail = useFetch<SessionDetail>(selected ? `/sessions/${selected}` : null, 5000);
   const [weekly, setWeekly] = useState<WeeklySummary | null>(null);
   const [note, setNote] = useState("");
 

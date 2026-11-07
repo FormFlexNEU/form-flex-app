@@ -32,16 +32,20 @@ export function useApi() {
   );
 }
 
-/** Minimal fetch hook. Swap for SWR/React Query if caching needs grow. */
-export function useFetch<T>(path: string | null) {
+/**
+ * Minimal fetch hook. `refreshMs` re-polls in the background (no loading flicker), so new
+ * sessions uploaded from the patient app appear without a manual refresh.
+ * Swap for SWR/React Query if caching needs grow.
+ */
+export function useFetch<T>(path: string | null, refreshMs?: number) {
   const api = useApi();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [loading, setLoading] = useState(!!path);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (background = false) => {
     if (!path) return;
-    setLoading(true);
+    if (!background) setLoading(true);
     try {
       setData(await api<T>(path));
       setError(null);
@@ -54,7 +58,10 @@ export function useFetch<T>(path: string | null) {
 
   useEffect(() => {
     void reload();
-  }, [reload]);
+    if (!refreshMs) return;
+    const id = setInterval(() => void reload(true), refreshMs);
+    return () => clearInterval(id);
+  }, [reload, refreshMs]);
 
   return { data, error, loading, reload };
 }
