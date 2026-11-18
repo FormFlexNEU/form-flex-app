@@ -81,7 +81,7 @@ The bridge waits for a new .csv to appear in that folder, then follows it.
    Columns: rep duration, elbow range (degrees, 0 = arm straight), upper-arm movement from rest,
    waist movement from rest, score, faults.
 4. After 10 reps (or 15 s without a rep), the set is uploaded to the backend. The dashboard
-   shows it within 5 seconds: http://localhost:3000 → **Margaret Ellison** → newest session →
+   shows it within 5 seconds: http://localhost:3000 → **Elizabeth Fallat** → newest session →
    rep breakdown.
 5. The next set starts automatically. Press Ctrl+C to stop; a partial set is uploaded.
 
@@ -201,7 +201,7 @@ Add `--speed 2` to the fake logger to go twice as fast.
 | `--ble`: `not found yet: [...]` | That board is off, not flashed with the BLE sketch, or connected to another laptop (or to `imu_logger_timesync.py --ble`). Only one program can hold the boards at a time. |
 | `--ble`: `Bluetooth isn't available` | Bluetooth is off, or the terminal app isn't allowed under Privacy & Security > Bluetooth. |
 | App says it can't reach the bridge | Wrong `EXPO_PUBLIC_BRIDGE_URL`, the bridge isn't running, or the network blocks it (try a hotspot). Restart `npx expo start --dev-client` after changing `.env`. |
-| Dashboard doesn't change | It refreshes every 5 s. Sets upload as patient **Margaret Ellison** (`dev:patient-demo`). |
+| Dashboard doesn't change | It refreshes every 5 s. Sets upload as patient **Elizabeth Fallat** (`dev:patient-demo`). |
 
 ## Saving recordings for later
 

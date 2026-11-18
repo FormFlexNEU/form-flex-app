@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 
 import { useAuth } from "../../src/auth/AuthContext";
-import { BigButton, Card, Screen, StatusPill, T } from "../../src/components/ui";
+import { BigButton, Card, FaultPills, Screen, T } from "../../src/components/ui";
 import { faultLabel } from "../../src/copy";
 import { scoreRep, scoreSession } from "../../src/scoring/score";
 import { RecordingFileCard } from "../../src/sensors/RecordingFileCard";
@@ -76,10 +76,7 @@ export default function RecordingDetail() {
           <Card key={e.rep_index}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <T variant="bodyLarge" weight="700">Rep {e.rep_index + 1}</T>
-              <StatusPill
-                tone={s.faults.length ? "bad" : "good"}
-                label={s.faults.length ? s.faults.map(faultLabel).join(", ") : "Good"}
-              />
+              <FaultPills labels={s.faults.map(faultLabel)} justify="flex-end" />
             </View>
             <T>
               Elbow {e.min_elbow_deg.toFixed(0)}–{e.peak_elbow_deg.toFixed(0)}° · {((e.t_end_ms - e.t_start_ms) / 1000).toFixed(1)} s · score{" "}

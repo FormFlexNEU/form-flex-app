@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { useAuth } from "../src/auth/AuthContext";
-import { BigButton, Card, Screen, StatusPill, T } from "../src/components/ui";
+import { BigButton, Card, FaultPills, Screen, T } from "../src/components/ui";
 import { faultLabel } from "../src/copy";
 import { isDevMode } from "../src/devMode";
 import { DeviceStatus, getDeviceLink, initialStatus } from "../src/device";
@@ -117,12 +117,7 @@ export default function Session() {
       </View>
 
       <View style={{ alignItems: "center", minHeight: 56 }}>
-        {last &&
-          (last.faults.length === 0 ? (
-            <StatusPill tone="good" label="Good rep" />
-          ) : (
-            <StatusPill tone="bad" label={faultLabel(last.faults[0])} />
-          ))}
+        {last && <FaultPills labels={last.faults.map(faultLabel)} goodLabel="Good rep" justify="center" />}
       </View>
 
       <View style={{ flex: 1 }} />

@@ -32,6 +32,7 @@ h2 { font-size: var(--t-title); margin: 0; }
 .card {
   background: var(--c-surface); border: 1px solid var(--c-border);
   border-radius: var(--r-md); padding: var(--s-lg); display: grid; gap: var(--s-sm);
+  align-content: start; /* stack content at the top, even when the card is stretched */
 }
 .metric { font-size: var(--t-metric); font-weight: 700; line-height: 1.1; }
 
@@ -51,6 +52,15 @@ th { font-size: var(--t-small); color: var(--c-textMuted); font-weight: 600; tex
 th button { all: unset; cursor: pointer; }
 tr.flagged td:first-child { box-shadow: inset 4px 0 0 var(--c-bad); }
 tbody tr:hover { background: var(--c-surfaceMuted); }
+tr[aria-selected="true"] td { background: var(--c-surfaceMuted); }
+tr[aria-selected="true"] td:first-child { box-shadow: inset 4px 0 0 var(--c-primary); }
+
+/* Scrolls on its own instead of stretching the row it sits in; header stays visible */
+.scroll-y { max-height: 70vh; overflow-y: auto; }
+.scroll-y thead th { position: sticky; top: 0; background: var(--c-surface); z-index: 1; }
+/* A table inside a card scrolls sideways rather than spilling out of the card */
+.table-scroll { overflow-x: auto; }
+.compact th, .compact td { padding: var(--s-sm) var(--s-md); }
 td a { font-weight: 600; text-decoration: none; }
 
 .badge {
@@ -64,6 +74,9 @@ td a { font-weight: 600; text-decoration: none; }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--s-lg); }
+/* List + detail: narrow list, wide detail, both aligned to the top; stacks on small screens */
+.split { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: var(--s-lg); align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 .form { display: grid; gap: var(--s-md); max-width: 520px; }
 .form label { display: grid; gap: var(--s-xs); font-weight: 600; }
 .error { color: var(--c-bad); }

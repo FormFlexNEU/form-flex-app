@@ -15,13 +15,20 @@ import type {
 } from "@/lib/types";
 
 /** Patient detail (FR-T-07, FR-T-10, FR-T-11). */
-export default function PatientPage({ params }: { params: Promise<{ id: string }> }) {
+export default function PatientPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ session?: string }>;
+}) {
   const { id } = use(params);
+  const { session: linkedSession } = use(searchParams); // ?session=<id> opens that session
   const api = useApi();
   const summary = useFetch<PatientSummary>(`/patients/${id}/summary`, 5000);
   const sessions = useFetch<SessionSummary[]>(`/patients/${id}/sessions?limit=60`, 5000);
   const notes = useFetch<Note[]>(`/pt/patients/${id}/notes`);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(linkedSession ?? null);
   const detail = useFetch<SessionDetail>(selected ? `/sessions/${selected}` : null, 5000);
   const [weekly, setWeekly] = useState<WeeklySummary | null>(null);
   const [note, setNote] = useState("");
@@ -80,9 +87,9 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
         )}
       </div>
 
-      <div className="grid-2">
-        <div className="table-wrap">
-          <table>
+      <div className="split">
+        <div className="table-wrap scroll-y">
+          <table className="compact">
             <thead><tr><th>Date</th><th>Reps</th><th>Score</th><th>ROM</th></tr></thead>
             <tbody>
               {(sessions.data ?? []).map((x) => (
@@ -107,8 +114,9 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
                 {shortDate(detail.data.started_at)} · {detail.data.duration_s.toFixed(0)}s
                 {detail.data.packets_dropped > 0 && ` · ${detail.data.packets_dropped} packets dropped`}
               </p>
-              <table>
-                <thead><tr><th>Rep</th><th>Result</th><th>Elbow range</th><th>Upper arm moved</th><th>Body moved</th><th>Duration</th></tr></thead>
+              <div className="table-scroll">
+              <table className="compact">
+                <thead><tr><th>Rep</th><th>Result</th><th title="Lowest to highest elbow angle">Elbow</th><th title="Largest upper-arm movement from rest">Upper arm</th><th title="Largest waist movement from rest">Body</th><th>Time</th></tr></thead>
                 <tbody>
                   {detail.data.reps.map((r) => (
                     <tr key={r.index}>
@@ -116,7 +124,7 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
                       <td>
                         {r.faults.length === 0
                           ? <span className="badge good">✓ Clean</span>
-                          : <span className="badges">{r.faults.map((f) => <span key={f} className="badge bad">! {fault(f)}</span>)}</span>}
+                          : <span className="badges">{r.faults.map((f) => <span key={f} className="badge bad">{fault(f)}</span>)}</span>}
                       </td>
                       <td>{r.min_elbow_deg.toFixed(0)}–{r.peak_elbow_deg.toFixed(0)}°</td>
                       <td>{r.upper_arm_tilt_dev_deg.toFixed(0)}°</td>
@@ -126,6 +134,7 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
                   ))}
                 </tbody>
               </table>
+              </div>
               {detail.data.tip && <p><strong>Tip shown to patient:</strong> {detail.data.tip.text}</p>}
             </>
           )}

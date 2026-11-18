@@ -128,9 +128,10 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 
 export type Tone = "good" | "bad" | "warn" | "neutral";
 
-const ICONS: Record<Tone, string> = { good: "✓", bad: "!", warn: "!", neutral: "•" };
+// Problems carry no icon: the word itself ("Too fast") is the second cue next to color (UX-04).
+const ICONS: Record<Tone, string> = { good: "✓", bad: "", warn: "", neutral: "•" };
 
-/** Icon + word + color. Never color alone (UX-04). */
+/** Word + color (+ icon for good/neutral). Never color alone (UX-04). */
 export function StatusPill({ tone, label }: { tone: Tone; label: string }) {
   const t = useTheme();
   const fg = tone === "neutral" ? t.colors.textMuted : t.colors[tone];
@@ -150,12 +151,38 @@ export function StatusPill({ tone, label }: { tone: Tone; label: string }) {
         paddingHorizontal: t.space.md,
       }}
     >
-      <T variant="label" weight="700" color={fg}>
-        {ICONS[tone]}
-      </T>
+      {ICONS[tone] ? (
+        <T variant="label" weight="700" color={fg}>
+          {ICONS[tone]}
+        </T>
+      ) : null}
       <T variant="label" weight="600" color={fg}>
         {label}
       </T>
+    </View>
+  );
+}
+
+/** Every fault on a rep as its own pill (wrapping onto more lines if needed), or one good pill. */
+export function FaultPills({
+  labels,
+  goodLabel = "Good",
+  justify = "flex-start",
+}: {
+  labels: string[];
+  goodLabel?: string;
+  justify?: "flex-start" | "center" | "flex-end";
+}) {
+  const t = useTheme();
+  return (
+    <View
+      style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: justify, gap: t.space.xs, flexShrink: 1 }}
+    >
+      {labels.length === 0 ? (
+        <StatusPill tone="good" label={goodLabel} />
+      ) : (
+        labels.map((l) => <StatusPill key={l} tone="bad" label={l} />)
+      )}
     </View>
   );
 }

@@ -30,7 +30,7 @@ class SeedPatient:
 
 
 SEED: list[SeedPatient] = [
-    SeedPatient("Margaret Ellison", Persona("adherer", p_swing=0.15), 5, auth_uid="patient-demo"),
+    SeedPatient("Elizabeth Fallat", Persona("adherer", p_swing=0.15), 5, auth_uid="patient-demo"),
     SeedPatient("Walter Brooks", Persona("low_adherence", p_incomplete=0.45), 1.5),
     SeedPatient("Rosa Delgado", Persona("good"), 5),
     SeedPatient(

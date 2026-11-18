@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
-import { BigButton, Card, Screen, StatusPill, T } from "../../src/components/ui";
+import { BigButton, Card, FaultPills, Screen, StatusPill, T } from "../../src/components/ui";
 import { faultLabel, syncLabel } from "../../src/copy";
 import { RecordingFileCard } from "../../src/sensors/RecordingFileCard";
 import { getRecording, Recording } from "../../src/sensors/recordings";
@@ -67,11 +67,7 @@ export default function Results() {
             style={{ flexDirection: "row", alignItems: "center", gap: t.space.md, minHeight: t.minTouch }}
           >
             <T weight="600" style={{ width: 64 }}>Rep {r.index + 1}</T>
-            {r.faults.length === 0 ? (
-              <StatusPill tone="good" label="Good" />
-            ) : (
-              <StatusPill tone="bad" label={r.faults.map(faultLabel).join(", ")} />
-            )}
+            <FaultPills labels={r.faults.map(faultLabel)} />
           </View>
         ))}
       </View>

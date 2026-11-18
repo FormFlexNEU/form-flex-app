@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 
 import { useAuth } from "../src/auth/AuthContext";
-import { BigButton, Card, Screen, StatusPill, T } from "../src/components/ui";
+import { BigButton, Card, FaultPills, Screen, T } from "../src/components/ui";
 import { faultLabel } from "../src/copy";
 import { useDevMode } from "../src/devMode";
 import { scoreRep } from "../src/scoring/score";
@@ -139,12 +139,12 @@ export default function Record() {
                 {rec.reps.length}
               </T>
               <View style={{ minHeight: 56 }}>
-                {last &&
-                  (last.faults.length === 0 ? (
-                    <StatusPill tone="good" label={`Good rep · ${lastRep!.peak_elbow_deg.toFixed(0)}°`} />
-                  ) : (
-                    <StatusPill tone="bad" label={faultLabel(last.faults[0])} />
-                  ))}
+                {last && (
+                  <FaultPills
+                    labels={last.faults.map(faultLabel)}
+                    goodLabel={`Good rep · ${lastRep!.peak_elbow_deg.toFixed(0)}°`}
+                  />
+                )}
               </View>
             </View>
           )}
