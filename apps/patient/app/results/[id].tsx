@@ -47,7 +47,9 @@ export default function Results() {
         ].map(([label, value]) => (
           <Card key={label} style={{ flex: 1, alignItems: "center", padding: t.space.md }}>
             <T variant="label" muted>{label}</T>
-            <T variant="metric" style={{ fontSize: 34, lineHeight: 42 }}>{value}</T>
+            <T variant="metric" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 34, lineHeight: 42 }}>
+              {value}
+            </T>
           </Card>
         ))}
       </View>

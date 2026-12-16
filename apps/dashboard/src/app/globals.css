@@ -80,3 +80,34 @@ td a { font-weight: 600; text-decoration: none; }
 .form { display: grid; gap: var(--s-md); max-width: 520px; }
 .form label { display: grid; gap: var(--s-xs); font-weight: 600; }
 .error { color: var(--c-bad); }
+
+/* ---- PT Copilot (COPILOT_SPEC 11) ---- */
+.copilot-fab { position: fixed; right: 24px; bottom: 24px; z-index: 40; border-radius: 999px; padding: 12px 20px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.copilot {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(440px, 100vw);
+  display: flex; flex-direction: column; background: var(--c-surface);
+  border-left: 1px solid var(--c-border); box-shadow: -8px 0 28px rgba(0,0,0,.25);
+}
+.copilot-head { display: flex; justify-content: space-between; align-items: center; padding: var(--s-md); border-bottom: 1px solid var(--c-border); }
+.copilot-body { flex: 1; overflow-y: auto; padding: var(--s-md); display: flex; flex-direction: column; gap: var(--s-md); }
+.copilot-empty { display: grid; gap: var(--s-sm); }
+.copilot-suggestions { display: grid; gap: var(--s-sm); }
+.copilot-suggestions button { text-align: left; font-weight: 500; background: var(--c-surfaceMuted); }
+.copilot-msg { padding: var(--s-sm) var(--s-md); border-radius: var(--r-md); max-width: 92%; }
+.copilot-msg p, .copilot-msg ul { margin: 0 0 8px; }
+.copilot-msg p:last-child, .copilot-msg ul:last-child { margin-bottom: 0; }
+.copilot-msg ul { padding-left: 20px; }
+.copilot-msg.user { align-self: flex-end; background: var(--c-primary); color: var(--c-onPrimary); white-space: pre-wrap; }
+.copilot-msg.assistant { align-self: flex-start; background: var(--c-surfaceMuted); }
+.copilot-msg.error { align-self: flex-start; background: var(--c-badSurface); color: var(--c-bad); display: grid; gap: 8px; }
+.copilot-msg button.small { margin-top: 8px; min-height: 32px; padding: 4px 10px; }
+.copilot-status { margin: 0; }
+.copilot-input { position: relative; display: flex; gap: var(--s-sm); padding: var(--s-md); border-top: 1px solid var(--c-border); }
+.copilot-input textarea { flex: 1; resize: none; }
+.copilot-mentions { position: absolute; left: var(--s-md); bottom: calc(100% - 8px); margin: 0; padding: 4px; list-style: none; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-sm); min-width: 220px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.copilot-mentions button { width: 100%; text-align: left; border: 0; background: transparent; font-weight: 500; }
+.copilot-mentions button.active { background: var(--c-surfaceMuted); }
+.copilot-foot { margin: 0; padding: 0 var(--s-md) var(--s-md); font-size: 12px; }
+.copilot-threads { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-sm); }
+.copilot-threads li { display: flex; gap: var(--s-sm); }
+.copilot-thread { flex: 1; text-align: left; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

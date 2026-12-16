@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Copilot } from "@/components/Copilot";
 import { AuthProvider } from "@/lib/auth";
 
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </nav>
           </header>
           <main className="container">{children}</main>
+          <Copilot />
         </AuthProvider>
       </body>
     </html>

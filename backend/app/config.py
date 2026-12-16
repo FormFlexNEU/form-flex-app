@@ -23,6 +23,16 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     anthropic_api_key: str = ""
 
+    # PT Copilot (COPILOT_SPEC.md). COPILOT_ENABLED=false hides the panel and rejects requests.
+    copilot_enabled: bool = True
+    copilot_max_steps: int = 10
+    copilot_max_tool_calls: int = 6
+    copilot_timeout_s: int = 30
+    copilot_rate_limit: int = 20  # queries per PT per window
+    copilot_rate_window_s: int = 600
+    # Secret for pseudonymous patient tokens (PAT-XXXX). Empty -> random per process.
+    copilot_token_secret: str = ""
+
     cors_origins: str = "http://localhost:3000,http://localhost:8081"
 
     @property
